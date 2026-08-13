@@ -1,0 +1,45 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Dependency directories (remove the comment below to include it)
+# vendor/
+
+# Go workspace file
+go.work
+
+# Fastly Compute compiler output (bin contains main.wasm, pkg contains package.tar.gz)
+/bin
+/pkg
+*.wasm
+
+# Credentials. Nothing here is expected to exist in the tree — these patterns
+# are here so that an accidental one is never staged.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+.netrc
+# Fastly CLI local state, which holds the API token used to deploy.
+.fastly/
+fastly.toml.local
+
+# Local tool and editor state
+.claude/settings.local.json
+.DS_Store
+.idea/
+.vscode/
+
+.claude/
+

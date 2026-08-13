@@ -1,0 +1,69 @@
+# This file describes a Fastly Compute package. To learn more visit:
+# https://www.fastly.com/documentation/reference/compute/fastly-toml
+
+authors = ["bnorvell@fastly.com"]
+cloned_from = "https://github.com/fastly/compute-starter-kit-go-default"
+description = "Generic Config Store driven Load Balancer"
+language = "go"
+manifest_version = 3
+name = "LoadBalancer"
+service_id = ""
+
+[local_server]
+
+  [local_server.backends]
+
+    [local_server.backends.origin_a1]
+      override_host = "http-me.glitch.me"
+      url = "https://http-me.glitch.me"
+
+    [local_server.backends.origin_a2]
+      override_host = "http-me.glitch.me"
+      url = "https://http-me.glitch.me"
+
+    [local_server.backends.origin_b1]
+      url = "http://127.0.0.1:1"
+
+    [local_server.backends.origin_b2]
+      override_host = "http-me.glitch.me"
+      url = "https://http-me.glitch.me"
+
+  [local_server.config_stores]
+
+    [local_server.config_stores.loadbalancer_config]
+      format = "inline-toml"
+
+      [local_server.config_stores.loadbalancer_config.contents]
+        debug_headers = "true"
+        group_a = "origin_a1=10,origin_a2=5"
+        group_b = "origin_b1=1,origin_b2=1"
+        maintenance = "false"
+        maintenance_message = "This site is offline for scheduled maintenance."
+        maintenance_retry_after = "300"
+        status_path = "/__lb/status"
+
+[scripts]
+  build = "go build -o bin/main.wasm ."
+  env_vars = ["GOARCH=wasm", "GOOS=wasip1"]
+  post_init = "go get github.com/fastly/compute-sdk-go@latest"
+
+[setup]
+
+  [setup.config_stores]
+
+    [setup.config_stores.loadbalancer_config]
+      description = "Backend groups, weights, and the maintenance flag"
+
+      [setup.config_stores.loadbalancer_config.items]
+
+        [setup.config_stores.loadbalancer_config.items.group_a]
+          description = "Primary group: backend=weight pairs, or a JSON array"
+          value = "origin_a1=10,origin_a2=10"
+
+        [setup.config_stores.loadbalancer_config.items.group_b]
+          description = "Failover group: backend=weight pairs, or a JSON array"
+          value = "origin_b1=10,origin_b2=10"
+
+        [setup.config_stores.loadbalancer_config.items.maintenance]
+          description = "Set to true to take the entire site offline"
+          value = "false"

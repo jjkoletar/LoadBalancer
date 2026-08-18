@@ -13,10 +13,12 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 
 	"github.com/fastly/compute-sdk-go/configstore"
 	"github.com/fastly/compute-sdk-go/fsthttp"
+	"github.com/fastly/compute-sdk-go/shielding"
 
 	"loadbalancer/internal/lb"
 )
@@ -39,6 +41,38 @@ func main() {
 			fmt.Printf("lb: loading configuration: %v\n", err)
 			serveUnavailable(w, "Load balancer configuration is invalid.")
 			return
+		}
+
+		if cfg.Shield != "" {
+			var shield *shielding.Shield
+			if s, err := shielding.ShieldFromName(cfg.Shield); err != nil {
+				fmt.Fprintln(os.Stderr, "lb: unable to obtain reference to shield:", err)
+			} else {
+				shield = s
+			}
+
+			var tunnel string
+			if shield != nil && !shield.IsRunningOn() {
+				if backendName, err := shield.Backend(nil); err != nil {
+					fmt.Fprintln(os.Stderr, "lb: unable to obtain encrypted backend for shield:", err)
+				} else {
+					tunnel = backendName
+				}
+			}
+
+			if tunnel != "" {
+				resp, err := r.Send(ctx, tunnel)
+				if err != nil {
+					fsthttp.Error(w, err.Error(), fsthttp.StatusBadGateway)
+					return
+				}
+
+				w.Header().Reset(resp.Header)
+				w.WriteHeader(resp.StatusCode)
+				io.Copy(w, resp.Body)
+				resp.Body.Close()
+				return
+			}
 		}
 
 		lb.NewRouter(cfg).Serve(ctx, w, r)

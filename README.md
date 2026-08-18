@@ -49,6 +49,7 @@ under exactly that name).
 | --- | --- | --- | --- |
 | `group_a` | yes | — | Primary group membership and weights |
 | `group_b` | no | empty | Failover group membership and weights |
+| `shield` | no | empty (disabled) | Optional Fastly shield POP name for encrypted tunnelling before origin routing |
 | `maintenance` | no | `false` | Takes the entire site offline |
 | `maintenance_message` | no | generic text | Body returned while offline |
 | `maintenance_retry_after` | no | `300` | `Retry-After` seconds; `0` omits the header |
@@ -85,6 +86,13 @@ path, and exhausting group A returns `503`.
 Group B is **not** part of the balance. It receives traffic only when group A
 cannot serve the request: either every group A backend is failing its health
 check, or every group A backend was tried and failed.
+
+#### `shield`
+
+Optional Fastly shield POP name, for example `amsterdam-nl`. When set, edge POPs
+first tunnel the request to that shield POP, which then runs the normal load
+balancer logic toward the origin backends. The value is trimmed before use; an
+empty or absent value disables shielding.
 
 #### `maintenance`
 

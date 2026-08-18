@@ -1,4 +1,2 @@
-github.com/fastly/compute-sdk-go v1.4.2 h1:GhPVB+lGzOidSANwNOE/M4z3uX7p4cjTNcV8xKdZdqs=
-github.com/fastly/compute-sdk-go v1.4.2/go.mod h1:D72sqisfs4IX6ckaitUNBc2daWkayIxO/fIZgFRHLT0=
 github.com/fastly/compute-sdk-go v1.9.0 h1:7KVWa/YdvoyYB8yQQadIno5GcMusH2/AYe9twcxQ9vE=
 github.com/fastly/compute-sdk-go v1.9.0/go.mod h1:lpMbU4uglYjfPpKFpibAwAl9xCM9s8NKpYxAEj5DTXM=

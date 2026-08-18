@@ -42,6 +42,9 @@ func TestLoadDefaults(t *testing.T) {
 	if len(cfg.Secondary.Backends) != 0 {
 		t.Error("group B should be empty when unset")
 	}
+	if cfg.Shield != "" {
+		t.Error("shielding should default to off")
+	}
 }
 
 func TestParseGroupCSVAndJSON(t *testing.T) {
@@ -125,6 +128,16 @@ func TestLoadMaintenance(t *testing.T) {
 	}
 	if want := []string{"203.0.113.7", "198.51.100.4"}; !reflect.DeepEqual(cfg.MaintenanceAllow, want) {
 		t.Errorf("MaintenanceAllow = %v, want %v", cfg.MaintenanceAllow, want)
+	}
+}
+
+func TestLoadShieldTrimmed(t *testing.T) {
+	cfg, err := Load(mapStore{KeyGroupA: "a1=1", KeyShield: "  amsterdam-nl  "})
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if cfg.Shield != "amsterdam-nl" {
+		t.Errorf("Shield = %q, want %q", cfg.Shield, "amsterdam-nl")
 	}
 }
 

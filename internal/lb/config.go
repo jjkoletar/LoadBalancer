@@ -23,6 +23,7 @@ const StoreName = "loadbalancer_config"
 const (
 	KeyGroupA           = "group_a"
 	KeyGroupB           = "group_b"
+	KeyShield           = "shield"
 	KeyMaintenance      = "maintenance"
 	KeyMaintenanceMsg   = "maintenance_message"
 	KeyMaintenanceRetry = "maintenance_retry_after"
@@ -98,6 +99,7 @@ type Config struct {
 
 	Primary   Group // group A
 	Secondary Group // group B
+	Shield    string
 
 	// RetryOnStatus lists backend response statuses that are treated as a
 	// failed attempt and trigger the next candidate.
@@ -155,6 +157,12 @@ func Load(s Getter) (*Config, error) {
 		}
 	} else {
 		cfg.Secondary = Group{Label: "B"}
+	}
+
+	if v, err := get(s, KeyShield); err != nil {
+		return nil, err
+	} else {
+		cfg.Shield = strings.TrimSpace(v)
 	}
 
 	if v, err := get(s, KeyMaintenance); err != nil {
